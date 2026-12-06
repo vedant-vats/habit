@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Habit: case study</title>
+<meta name="description" content="How I designed Habit, a 1v1 duel against an AI rival that learns how you fight. Problems I measured, what I changed, and the results.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;600;800&family=Yuji+Syuku&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a designer's notebook, calm and exact, written in first person.
+   IDEA: an ink duel scroll on rice paper, each problem stamped with a red seal like the game's READs.
+   PICTURE: the real game, a looping duel where the rival reads a dash and gets outplayed.
+   COLOUR and TYPE: rice paper, sumi ink, one seal red. Shippori Mincho for text, Yuji Syuku brush for titles and numbers.
+   LAYOUT: one reading column, figures break wide, before/after numbers as stamped blocks. */
+:root{color-scheme:light dark;--bg:light-dark(#e4e1d8,#15120f);--shade:light-dark(#d3cfc3,#211d18);--ink:light-dark(#16130f,#e8e4da);--soft:light-dark(#5b554c,#aaa397);--wash:light-dark(#a9a397,#4d473f);--red:light-dark(#b3141c,#e0404a);--card:light-dark(#ece9e1,#1c1814)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Shippori Mincho",Georgia,serif;overflow-x:clip}
+h1,h2,h3,.brush{font-family:"Yuji Syuku","Shippori Mincho",serif;font-weight:400}
+h2{font-size:clamp(30px,4.4vw,44px);line-height:1.1;margin:0 0 16px;text-wrap:balance}
+h3{font-size:22px;margin:28px 0 6px}
+p{margin:0 0 14px;max-width:66ch}
+a{color:var(--red);text-underline-offset:3px}
+.band{padding:clamp(36px,5vw,72px) max(5vw,18px)}
+.col{max-width:920px;margin:0 auto}
+img{display:block;width:100%;height:auto;border:2px solid var(--ink);border-radius:3px}
+figcaption{font-size:14px;color:var(--soft);margin-top:8px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{padding-top:clamp(28px,4vw,56px)}
+.hero .top{display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap;margin-bottom:22px}
+.hero h1{font-size:clamp(64px,11vw,128px);line-height:.9;margin:0}
+.seal{display:inline-grid;place-items:center;width:1.25em;height:1.25em;background:var(--red);color:#f4efe4;font-family:"Yuji Syuku",serif;border-radius:3px;transform:rotate(-4deg);line-height:1}
+.hero .seal{font-size:46px;margin-bottom:10px}
+.lede{font-size:clamp(20px,2.4vw,25px);line-height:1.4;max-width:30ch;margin:0 0 6px}
+.meta{color:var(--soft);font-size:15px;margin-bottom:22px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 0}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border:2px solid var(--ink);color:var(--ink);text-decoration:none;font-size:16px;border-radius:3px}
+.btn.main{background:var(--ink);color:var(--bg)}
+.btn:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:2px;margin-top:26px;background:var(--ink);border:2px solid var(--ink)}
+.facts div{background:var(--bg);padding:12px 14px;font-size:14px;color:var(--soft)}
+.facts b{display:block;font-family:"Yuji Syuku",serif;font-weight:400;font-size:22px;color:var(--ink)}
+</style>
+<header class="band hero"><div class="col">
+  <div class="top"><h1>Habit</h1><span class="seal" aria-hidden="true">習</span></div>
+  <p class="lede">A 1v1 duel against an AI rival that learns how you fight, and tells you when it has read you.</p>
+  <p class="meta">Game design case study by Vedant Vats · browser game, desktop and phone · November 2026</p>
+  <figure style="margin:0">
+    <img src="img/duel.webp" width="960" height="540" alt="The rival stamps READ: DASH LEFT and aims a ring where it expects me to dash. I dash right instead and the screen shows OUTPLAYED.">
+    <figcaption>The core moment, recorded from the game. The rival reads "dash left" and aims there. I dash the other way: Outplayed.</figcaption>
+  </figure>
+  <div class="btns">
+    <a class="btn main" href="https://vedant-vats.github.io/habit/">Play it in the browser</a>
+    <a class="btn" href="https://vedantvats.itch.io/habit">itch.io page</a>
+    <a class="btn" href="https://github.com/vedant-vats/habit">Code and tests</a>
+  </div>
+  <div class="facts">
+    <div><b>Solo</b>my role: design, tuning, playtests</div>
+    <div><b>3 days</b>from idea to public build</div>
+    <div><b>10</b>friends playtested it</div>
+    <div><b>94</b>automated tests, including bots that check the difficulty</div>
+  </div>
+</div></header>
+
+<style>
+.idea{background:var(--shade)}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:24px}
+.rules{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:12px}
+.rules li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start}
+.rules .seal{font-size:20px}
+@media(max-width:600px){.pair{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band idea"><div class="col">
+  <h2>The idea: the best feeling in PvP is reading someone</h2>
+  <p>Beating a person because you saw what they were about to do is the moment I wanted to give a solo player. So I flipped it: the rival reads <em>you</em>. It watches where you dodge when shot at, which way you move, and whether you keep running the same direction. When it is confident, it says so.</p>
+  <p>That gave me three rules for every decision after:</p>
+  <ul class="rules">
+    <li><span class="seal" aria-hidden="true">読</span><span><b>Reads must be visible.</b> If the player never sees the rival read them, the game is just a shooter with a smart enemy.</span></li>
+    <li><span class="seal" aria-hidden="true">正</span><span><b>Reads must be fair.</b> Every read is shown 0.3 seconds before the shot, with text and a target ring, so you always have a chance to answer it.</span></li>
+    <li><span class="seal" aria-hidden="true">破</span><span><b>Beating a read must feel great.</b> Dodge it and you get OUTPLAYED, slow motion, and a rival slowed to half speed for 1.5 seconds.</span></li>
+  </ul>
+  <div class="pair">
+    <figure style="margin:0"><img src="img/read.webp" width="960" height="540" alt="The rival shows a red seal and the words dash left, with a dashed ring where it will fire." loading="lazy"><figcaption>A read: the red seal, what it expects, and where it will shoot.</figcaption></figure>
+    <figure style="margin:0"><img src="img/outplayed.webp" width="960" height="540" alt="The word Outplayed with a counter: 1 of 1 reads beaten." loading="lazy"><figcaption>Beating it. The counter tracks how many reads you beat.</figcaption></figure>
+  </div>
+</div></section>
+
+<style>
+.prob{border-top:2px solid var(--ink)}
+.prob:first-of-type{border-top:0}
+.tag{display:flex;align-items:center;gap:12px;margin-bottom:12px;color:var(--soft);font-size:15px}
+.tag .seal{font-size:22px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin:20px 0 6px}
+.steps h4{margin:0 0 4px;font:600 13px/1.3 "Shippori Mincho",serif;color:var(--red)}
+.steps p{font-size:16px;margin:0}
+.bars{margin:22px 0 0;display:grid;gap:10px;max-width:640px}
+.bar{display:grid;grid-template-columns:120px minmax(0,1fr) 54px;gap:12px;align-items:center;font-size:15px}
+.bar .t{height:22px;background:var(--card);border:1.5px solid var(--ink);border-radius:2px;overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--ink)}
+.bar.was .t i{background:var(--wash)}
+.bar.now .t i{background:var(--red)}
+.bar b{font-family:"Yuji Syuku",serif;font-weight:400;font-size:20px;text-align:right;white-space:nowrap}
+.big{display:flex;flex-wrap:wrap;gap:16px;margin:22px 0 0}
+.stamp{flex:1 1 200px;border:2px solid var(--ink);padding:14px 16px;background:var(--card);border-radius:3px}
+.stamp b{display:block;font-family:"Yuji Syuku",serif;font-weight:400;font-size:clamp(34px,5vw,46px);line-height:1.1;white-space:nowrap}
+.stamp.now b{color:var(--red)}
+.stamp span{font-size:14px;color:var(--soft)}
+.note{font-size:14px;color:var(--soft);margin-top:12px}
+@media(max-width:700px){.steps{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:92px minmax(0,1fr) 48px}}
+</style>
+<section class="band"><div class="col">
+  <h2>Three problems I measured and fixed</h2>
+  <p>I tuned Habit with bots as well as people. A "new player" bot wanders, sprays shots and never dodges. A "skilled" bot leads its shots and dodges. Running them hundreds of times gave me numbers I could design against, and they now run as tests, so a later change can't quietly break the difficulty.</p>
+
+  <article class="band prob" style="padding-inline:0">
+    <div class="tag"><span class="seal" aria-hidden="true">一</span>Problem 1 · the first minute</div>
+    <h3>Level 1 was far too hard</h3>
+    <div class="steps">
+      <div><h4>What I found</h4><p>In my first build the new-player bot won level 1 only 4% of the time. A real new player would quit before seeing a single read.</p></div>
+      <div><h4>What I changed</h4><p>I made level 1 the confidence level and gave the first five levels their own tuning: the rival's health, fire rate, bullet speed, aim and how often it dodges.</p></div>
+      <div><h4>Result</h4><p>The new-player bot now wins level 1 about 9 times in 10, and the curve still climbs steeply after that.</p></div>
+    </div>
+    <div class="bars" role="img" aria-label="New-player bot win rate: first build level 1, 4 percent. Now level 1, 91 percent; level 3, 39 percent; level 5, 8 percent.">
+      <div class="bar was"><span>Level 1, before</span><span class="t"><i style="width:4%"></i></span><b>4%</b></div>
+      <div class="bar now"><span>Level 1, now</span><span class="t"><i style="width:91%"></i></span><b>91%</b></div>
+      <div class="bar"><span>Level 3, now</span><span class="t"><i style="width:39%"></i></span><b>39%</b></div>
+      <div class="bar"><span>Level 5, now</span><span class="t"><i style="width:8%"></i></span><b>8%</b></div>
+    </div>
+    <p class="note">New-player bot win rate per level. "Before" is from my first build; the rest are from the current game's tests.</p>
+  </article>
+
+  <article class="band prob" style="padding-inline:0">
+    <div class="tag"><span class="seal" aria-hidden="true">二</span>Problem 2 · the core mechanic</div>
+    <h3>The rival hardly ever read me</h3>
+    <div class="steps">
+      <div><h4>What I found</h4><p>In my own playtests the rival read me only twice in 7 levels. Anyone trying the game would miss the whole point. It only tried a read when its gun was ready, and it was rarely confident against a player who mixed things up.</p></div>
+      <div><h4>What I changed</h4><p>I added reads based on momentum (which way you are already moving), and honest guesses: when it can't read you it says GUESS, and dodging a guess shows UNREADABLE. Predictable players see READs, good players see GUESSes.</p></div>
+      <div><h4>Result</h4><p>A skilled-style player now sees a read or a guess about every 4 seconds, so the mechanic shows up in every fight.</p></div>
+    </div>
+    <div class="big">
+      <div class="stamp"><b>~6 s</b><span>between reads, first build</span></div>
+      <div class="stamp now"><b>4.2 s</b><span>between reads now (35 in 145 s, skilled-style bot)</span></div>
+    </div>
+  </article>
+
+  <article class="band prob" style="padding-inline:0">
+    <div class="tag"><span class="seal" aria-hidden="true">三</span>Problem 3 · difficulty that feels fair</div>
+    <h3>Harder by reading, never by aiming</h3>
+    <div class="steps">
+      <div><h4>What I found</h4><p>I first made it best of 5 rounds, and I won every match, because it ended before the hard rounds. Making the rival aim better felt cheap: a perfect shot feels unfair, a rival that knows your habits feels personal.</p></div>
+      <div><h4>What I changed</h4><p>An endless ladder of levels with checkpoints. Past level 5 the rival never aims better. It gets more health and dodges more, and it reads more often and commits on less evidence.</p></div>
+      <div><h4>Result</h4><p>Good players reach the real difficulty, and losing to a read tells you exactly what to change about how you play.</p></div>
+    </div>
+    <div class="big">
+      <div class="stamp now"><b>Level 6</b><span>median end of a skilled bot's run (range 3 to 10)</span></div>
+      <div class="stamp"><b>0.3 s</b><span>warning before every read shot</span></div>
+    </div>
+  </article>
+</div></section>
+
+<style>
+.loop{background:var(--shade)}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}
+.trio h4{margin:12px 0 4px;font:600 16px/1.3 "Shippori Mincho",serif}
+.trio p{font-size:15px;margin:0;color:var(--soft)}
+@media(max-width:760px){.trio{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band loop"><div class="col">
+  <h2>Making the reading go both ways</h2>
+  <p>If the rival learns about you, you should learn about yourself too. Everything around the duel feeds that.</p>
+  <div class="trio">
+    <figure style="margin:0"><img src="img/report.webp" width="960" height="540" alt="What it learned: dodges left when shot at 100 percent, moves right at mid range 100 percent, keeps moving the same way 64 percent. 88 percent predictable." loading="lazy"><h4>The Habit Report</h4><p>After every level: your top 3 habits and how predictable you were.</p></figure>
+    <figure style="margin:0"><img src="img/title.webp" width="960" height="540" alt="Title screen: Welcome back. Last time: dodges left when shot at, 100 percent. Let's see if you changed." loading="lazy"><h4>It remembers you</h4><p>Come back tomorrow and it greets you with your worst habit, plus a daily challenge.</p></figure>
+    <figure style="margin:0"><img src="img/trick.webp" width="960" height="540" alt="Choose a trick: Overclock, beat a read and fire twice as fast for 2 seconds; or Ricochet, shots bounce off walls and pillars." loading="lazy"><h4>Tricks</h4><p>Overclock rewards beating reads; Ricochet rewards using the pillars. Both push you to play less predictably.</p></figure>
+  </div>
+</div></section>
+
+<style>
+.split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:760px){.split{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band"><div class="col split">
+  <div>
+    <h2>Playtest</h2>
+    <p>Ten friends played the live build, some on PC and some on phones. Everyone understood the game without me explaining it. Most reached level 5 easily and two got to level 8. What they liked most was the competition: beating an AI that is trying to read you.</p>
+    <p>The problem was phones. Phone players had trouble with the controls, so I added an on-screen dash button (a quick swipe still works too) and a clearer health display.</p>
+  </div>
+  <figure style="margin:0"><img src="img/phone.webp" width="1266" height="585" alt="Habit on a phone in landscape: a move stick on the left and a dash button bottom right." loading="lazy"><figcaption>Phone controls after the playtest: left thumb moves, right thumb aims and shoots, dash button bottom right.</figcaption></figure>
+</div></section>
+
+<style>
+.next{background:var(--shade)}
+.next ul{margin:0;padding-left:20px;max-width:66ch}
+.next li{margin-bottom:10px}
+</style>
+<section class="band next"><div class="col">
+  <h2>What I would do next</h2>
+  <ul>
+    <li><b>Test with strangers, not friends.</b> Friends are kind and already know how I think. Strangers would show me where the first minute really fails.</li>
+    <li><b>Log real runs.</b> The bots set the curve; real data on where runs end would tell me whether people hit the wall at the level I designed for.</li>
+    <li><b>More habits to read.</b> The rival reads dodges, movement and cover. Reading when you shoot is the next one, and a natural trick to counter it.</li>
+  </ul>
+</div></section>
+
+<style>
+.ai p{font-size:16px}
+footer{border-top:2px solid var(--ink);color:var(--soft);font-size:15px}
+footer .row{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center}
+</style>
+<section class="band ai"><div class="col">
+  <h2>How I used AI</h2>
+  <p>Claude wrote most of the code and tests. The design decisions were mine, made from playing every build and from the playtests: level 1 as the confidence level, the endless ladder and checkpoints, the two tricks (I cut a third, Bait), slowing the rival after an OUTPLAYED, six pillar layouts that change every level, the ink duel art direction and samurai sounds, and the phone fixes.</p>
+  <p>The AI inside the game is not a language model. It is a small pattern model that counts what you do in each situation, with fallbacks when it has little data. It runs in the browser, so every read can be explained.</p>
+</div></section>
+
+<footer class="band"><div class="col row">
+  <span class="brush" style="font-size:22px;color:var(--ink)">Vedant Vats</span>
+  <a href="https://vedant-vats.github.io/habit/">Play Habit</a>
+  <a href="https://github.com/vedant-vats/habit">GitHub</a>
+  <a href="https://vedantvats.itch.io">itch.io</a>
+  <a href="https://www.linkedin.com/in/vatsvedant">LinkedIn</a>
+</div></footer>
+
+</body>
+</html>

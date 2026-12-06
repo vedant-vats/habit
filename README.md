@@ -2,7 +2,9 @@
 
 A 1v1 arena duel against an AI rival that learns how you fight, tells you when it is reading you, and remembers you tomorrow.
 
-**Play:** https://goat00000000000.github.io/habit/ (desktop or phone in landscape, nothing to install)
+**Play:** https://vedant-vats.github.io/habit/ (desktop or phone in landscape, nothing to install)
+
+**Case study:** https://vedant-vats.github.io/habit/case-study/ (the design problems I measured and how I fixed them)
 
 Created and designed by Vedant Vats.
 
@@ -40,7 +42,7 @@ Ten friends played the live build, some on PC and some on phones. Most reached l
 
 ## How I used AI
 
-I developed the concept with Claude (Anthropic), and Claude wrote most of the code and tests. The design decisions after that were mine, made from playing every build and from playtests with ten friends. I made level 1 easy enough that about 90% of players win it, replaced best of 5 with an endless ladder and checkpoints, picked Overclock and Ricochet as the tricks and cut Bait, slowed the rival after an OUTPLAYED, gave every level its own pillar layout, chose the ink duel art direction and the samurai sounds, and added the phone dash button and a clearer health display after my friends struggled with the controls.
+Claude (Anthropic) wrote most of the code and tests. The design decisions were mine, made from playing every build and from playtests with ten friends. I made level 1 easy enough that about 90% of players win it, replaced best of 5 with an endless ladder and checkpoints, picked Overclock and Ricochet as the tricks and cut Bait, slowed the rival after an OUTPLAYED, gave every level its own pillar layout, chose the ink duel art direction and the samurai sounds, and added the phone dash button and a clearer health display after my friends struggled with the controls.
 
 The AI inside the game is not an LLM. It is a small pattern model (counts of what you do in each situation, with fallbacks when data is thin) that runs entirely in the browser, so it is explainable and has no server or API key.
 
