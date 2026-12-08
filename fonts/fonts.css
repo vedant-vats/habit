@@ -1,0 +1,4 @@
+/* Fonts ship with the game (subset to the characters it uses). SIL Open Font License: see OFL-*.txt */
+@font-face { font-family: "Shippori Mincho"; font-weight: 400; font-display: swap; src: url("ShipporiMincho-Regular.woff2") format("woff2"); }
+@font-face { font-family: "Shippori Mincho"; font-weight: 600; font-display: swap; src: url("ShipporiMincho-SemiBold.woff2") format("woff2"); }
+@font-face { font-family: "Yuji Syuku"; font-weight: 400; font-display: swap; src: url("YujiSyuku-Regular.woff2") format("woff2"); }
