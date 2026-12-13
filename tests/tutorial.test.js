@@ -112,3 +112,31 @@ test('the lesson has no pillars, and level 1 pillars appear when the fight start
     assert.ok(!PILLARS.some(p => f.x > p.x - C.radius && f.x < p.x + p.w + C.radius && f.y > p.y - C.radius && f.y < p.y + p.h + C.radius), 'no fighter is stuck inside a pillar');
   }
 });
+
+// First Byte (rule H5): a new player needs a moment to see what to do before anything shoots at them.
+test('the first fight gives you a grace period before the rival fires, then it fires', () => {
+  const { s, input } = firstRun();
+  input.skip = true;
+  frames(s, input, 1);
+  assert.equal(s.tutorial.step, 'fight');
+  let firstShotAt = null;
+  for (let i = 0; i < 60 * 8 && firstShotAt === null; i++) {
+    step(s, input, DT);
+    if (s.bullets.some(b => b.owner === 'rival')) firstShotAt = s.tutorial.fightT;
+  }
+  assert.ok(firstShotAt !== null, 'the rival does fire in the first fight');
+  assert.ok(firstShotAt >= C.firstFightGrace, `first rival shot at ${firstShotAt.toFixed(2)} s, grace is ${C.firstFightGrace} s`);
+});
+
+test('the grace period is only for the first fight, not for later levels', () => {
+  const { s, input } = firstRun();
+  input.skip = true;
+  frames(s, input, 1);
+  s.round = 1; s.tutorial = null; // a later run: no lesson, so no grace
+  let firstShotAt = null;
+  for (let i = 0; i < 60 * 8 && firstShotAt === null; i++) {
+    step(s, input, DT);
+    if (s.bullets.some(b => b.owner === 'rival')) firstShotAt = s.time;
+  }
+  assert.ok(firstShotAt !== null && firstShotAt < 2, `a later level fires at ${firstShotAt} s`);
+});

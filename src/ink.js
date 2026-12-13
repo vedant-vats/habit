@@ -340,10 +340,30 @@ function textWidth(ctx, str, size, font = SERIF) {
   return w;
 }
 
+// The first real fight says how you win: a pulse on the rival's red drops with a label, and a label on the clock.
+function goalLabels(ctx, s, fightT) {
+  const SHOW = 4.5;
+  if (fightT >= SHOW) return;
+  const a = Math.min(1, (SHOW - fightT) / 0.8, 1 + fightT * 4);
+  const max = s.rival.maxHp ?? C.hp;
+  const pulse = 0.5 + 0.5 * Math.sin(fightT * 8);
+  ctx.save();
+  ctx.globalAlpha *= a;
+  ctx.strokeStyle = INK.red; ctx.lineWidth = 2;
+  for (let i = 0; i < max; i++) {
+    ctx.globalAlpha = a * (0.35 + 0.5 * pulse);
+    ctx.beginPath(); ctx.arc(C.arenaW - 46 - i * 20, 46, 11 + 2 * pulse, 0, Math.PI * 2); ctx.stroke();
+  }
+  ctx.restore();
+  write(ctx, `Hit it ${max} ${max === 1 ? 'time' : 'times'} to win`, C.arenaW - 36, 80, 18, { align: 'right', color: INK.red, font: BRUSH, alpha: a });
+  write(ctx, 'time left', C.arenaW / 2, 62, 14, { align: 'center', color: INK.inkSoft, alpha: a });
+}
+
 function drawLesson(ctx, s, input) {
   const L = s.tutorial;
   if (!L) return;
   if (L.step === 'fight') {
+    goalLabels(ctx, s, L.fightT);
     if (L.fightT < 2) {
       const a = Math.min(1, 2 - L.fightT);
       lessonCard(ctx, C.arenaW / 2, 88, textWidth(ctx, 'Now beat it.', 40, BRUSH) + 80, 64, a);
@@ -420,11 +440,11 @@ function sheet(ctx) {
   ctx.restore();
 }
 
-function cta(ctx, str, x, y) {
-  write(ctx, str, x, y, 20, { font: BRUSH });
-  ctx.font = `400 20px ${BRUSH}`;
+function cta(ctx, str, x, y, size = 20) {
+  write(ctx, str, x, y, size, { font: BRUSH });
+  ctx.font = `400 ${size}px ${BRUSH}`;
   const w = ctx.measureText(str).width;
-  brushLine(ctx, x, y + 16, x + w, y + 14, 2.5, INK.red);
+  brushLine(ctx, x, y + size * 0.8, x + w, y + size * 0.7, size > 30 ? 4 : 2.5, INK.red);
 }
 
 function titleScreen(ctx, s, input) {
@@ -481,9 +501,10 @@ function runOverScreen(ctx, s, input) {
   write(ctx, 'Run over', 84, 112, 72, { font: BRUSH });
   write(ctx, `You reached level ${s.ui.runLevel}. Your best is level ${s.save.bestLevel}.`, 88, 176, 18);
   write(ctx, (s.ui.matchLine ?? '').replace(/^"/, '\u201C').replace(/"$/, '\u201D'), 88, 250, 24, { color: INK.red, font: BRUSH });
-  write(ctx, "I'll study this tonight. Come back tomorrow.", 88, 292, 17, { color: INK.red, font: BRUSH, alpha: 0.8 });
-  write(ctx, runSummary(s.stats), 88, 352, 15, { color: INK.inkSoft });
-  cta(ctx, `${input.touch ? 'Tap' : 'Click'} to try again from level ${s.save.checkpoint}`, 88, 440);
+  write(ctx, 'Do the opposite on your next try and it cannot read you.', 88, 292, 17, { color: INK.red, font: BRUSH, alpha: 0.85 });
+  write(ctx, runSummary(s.stats), 88, 344, 15, { color: INK.inkSoft });
+  cta(ctx, 'Try again', 88, 422, 64);
+  write(ctx, `${input.touch ? 'Tap' : 'Click'} anywhere to start from level ${s.save.checkpoint}`, 90, 494, 17, { color: INK.inkSoft });
 }
 
 export function render(ctx, s, input) {

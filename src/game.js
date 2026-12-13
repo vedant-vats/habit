@@ -348,6 +348,8 @@ function updateRival(s, dt) {
   };
   const it = think(s.brain, view, s.model, dt);
   if (inLesson(s)) { it.fire = false; it.read = null; it.readShot = null; it.dash = null; }
+  // A new player's first real fight starts quietly, so they can see what to aim at before anything shoots.
+  if (s.tutorial?.step === 'fight' && s.tutorial.fightT < C.firstFightGrace) { it.fire = false; it.read = null; it.readShot = null; }
   if (it.read) {
     s.readLabel = { text: it.read.label, t: 0, kind: it.read.kind, at: it.read.fireAt };
     if (it.read.kind === 'guess') s.stats.guesses += 1; else s.stats.reads += 1;
@@ -505,7 +507,7 @@ export function step(s, input, dt) {
     } else if (s.time >= C.roundTime) endRound(s);
   } else if (s.phase === 'roundEnd') { if (s.phaseT > 1.2) { s.phase = 'report'; s.phaseT = 0; } }
   else if (s.phase === 'report') {
-    if (click || s.phaseT > 5) {
+    if (click) { // never auto-advance: you click when you are ready for the next level
       if (s.roundWinner === 'rival') {
         // Run over. The rival levels up whenever it ends a run past your checkpoint.
         if (s.round > s.save.checkpoint) s.save.rivalLevel += 1;

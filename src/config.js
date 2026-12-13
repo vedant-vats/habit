@@ -26,6 +26,7 @@ export const CONFIG = Object.freeze({
   readMinSamples: 6,
   readTelegraph: 0.3,    // s between READ text and punish
   firstReadAfter: 2,     // s into a round before the first read is allowed
+  firstFightGrace: 2.5,  // s the rival holds fire at the start of a new player's first real fight
   decayPerRound: 0.9,
   closeRange: 180,
   midRange: 380,

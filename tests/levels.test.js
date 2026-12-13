@@ -96,3 +96,28 @@ test('checkpoints are levels 2, 4 and 5, then every 3 levels', async () => {
   for (const l of yes) assert.equal(isCheckpoint(l), true, `level ${l}`);
   for (const l of no) assert.equal(isCheckpoint(l), false, `level ${l}`);
 });
+
+// A level you just won must not roll into the next one by itself: you click when you are ready.
+test('after winning, the report waits for a click however long you take', () => {
+  const { s, input } = begin();
+  s.rival.hp = 0;
+  for (let i = 0; i < 120 && s.phase !== 'report'; i++) step(s, input, DT);
+  assert.equal(s.phase, 'report');
+  for (let i = 0; i < 60 * 30; i++) step(s, input, DT); // 30 s of doing nothing
+  assert.equal(s.phase, 'report', 'still on the report');
+  assert.equal(s.round, 1, 'the next level has not started');
+  input.clicked = true;
+  step(s, input, DT);
+  assert.ok(s.phase === 'round' || s.phase === 'trickPick');
+});
+
+test('after losing, the report also waits for a click', () => {
+  const { s, input } = begin();
+  s.player.hp = 0;
+  for (let i = 0; i < 120 && s.phase !== 'report'; i++) step(s, input, DT);
+  for (let i = 0; i < 60 * 30; i++) step(s, input, DT);
+  assert.equal(s.phase, 'report');
+  input.clicked = true;
+  step(s, input, DT);
+  assert.equal(s.phase, 'runOver');
+});
